@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Love Card</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #ff7e5f 0%, #feb47b 100%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin: 0;
+      overflow-x: hidden;
+    }
+    .card {
+      perspective: 700px;
+      max-width: 500px;
+      width: 100%;
+      box-shadow: 0 15px 40px rgba(255, 111, 145, 0.5);
+      border-radius: 20px;
+      background: transparent;
+    }
+    .card-inner {
+      position: relative;
+      width: 100%;
+      height: 700px;
+      text-align: center;
+      transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+      transform-style: preserve-3d;
+      border-radius: 20px;
+      cursor: pointer;
+    }
+    .card.flipped .card-inner {
+      transform: rotateY(180deg);
+    }
+    .card-front, .card-back {
+      position: absolute;
+      width: 90%;
+      height: 100%;
+      -webkit-backface-visibility: hidden;
+      backface-visibility: hidden;
+      border-radius: 20px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+      background: white;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 30px 25px;
+      margin: 0 5%;
+      user-select: none;
+    }
+    .card-front {
+      background: linear-gradient(145deg, #ffeaa7 0%, #fab1a0 100%);
+      color: #2d3436;
+    }
+    .card-back {
+      background: linear-gradient(145deg, #fd79a8 0%, #fdcb6e 100%);
+      transform: rotateY(180deg);
+      color: white;
+      font-size: 18px;
+      line-height: 1.6;
+      font-weight: 600;
+    }
+    .heart {
+      font-size: 60px;
+      color: #e84393;
+      animation: pulse 2s infinite;
+      user-select: none;
+      margin-bottom: 15px;
+      text-shadow: 0 0 8px #fd79a8;
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.15); }
+    }
+    .message {
+      font-size: 18px;
+      margin-top: 15px;
+      user-select: text;
+      text-align: center;
+      line-height: 1.5;
+    }
+    .love-poem {
+      font-style: italic;
+      margin-top: 10px;
+      font-size: 16px;
+      color: #6c5ce7;
+      user-select: text;
+    }
+    form {
+      margin-top: 25px;
+      display: flex;
+      justify-content: center;
+      width: 100%;
+      gap: 15px;
+      position: relative;
+      max-width: 400px;
+    }
+    input[type="text"] {
+      flex: 1;
+      padding: 12px 18px;
+      border-radius: 25px;
+      border: 2px solid #e84393;
+      font-size: 16px;
+      outline: none;
+      transition: border-color 0.3s, box-shadow 0.3s;
+      box-shadow: inset 0 0 5px rgba(232, 67, 147, 0.3);
+    }
+    input[type="text"]:focus {
+      border-color: #d63031;
+      box-shadow: 0 0 8px #d63031;
+    }
+    button {
+      background: #e84393;
+      color: white;
+      border: none;
+      padding: 12px 30px;
+      border-radius: 25px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 16px;
+      transition: background 0.3s, box-shadow 0.3s;
+      user-select: none;
+      box-shadow: 0 4px 12px rgba(232, 67, 147, 0.6);
+    }
+    button:hover {
+      background: #d63031;
+      box-shadow: 0 6px 18px rgba(214, 48, 49, 0.8);
+    }
+    .error-message {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      width: 100%;
+      color: #d63031;
+      font-size: 14px;
+      margin-top: 8px;
+      font-weight: 600;
+      user-select: none;
+      text-align: center;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      pointer-events: none;
+    }
+    .error-message.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    #monthsaryDisplay {
+      margin-top: 20px;
+      font-weight: 700;
+      font-size: 22px;
+      color: #d63031;
+      opacity: 0;
+      transition: opacity 0.5s ease;
+      user-select: text;
+    }
+    #monthsaryDisplay.visible {
+      opacity: 1;
+    }
+    .card-back .signature {
+      margin-top: 40px;
+      font-style: italic;
+      font-weight: 700;
+      color: white;
+      font-size: 20px;
+      user-select: none;
+    }
+    img.rounded-lg {
+      border-radius: 20px;
+      max-height: 280px;
+      object-fit: cover;
+      box-shadow: 0 8px 20px rgba(255, 111, 145, 0.5);
+      user-select: none;
+      pointer-events: none;
+      transition: transform 0.3s ease;
+      width: 100%;
+      height: auto;
+      margin-bottom: 15px;
+    }
+    .card:hover img.rounded-lg {
+      transform: scale(1.05);
+    }
+    .confetti-piece {
+      position: fixed;
+      z-index: 999;
+      pointer-events: none;
+      animation: fall 5s linear forwards;
+    }
+    @keyframes fall {
+      to {
+        transform: translateY(100vh) rotate(360deg);
+        opacity: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="card" id="loveCard" aria-label="Love card with front and back sides" tabindex="0">
+    <div class="card-inner" aria-live="polite" aria-atomic="true">
+      <div class="card-front" aria-label="Front side of the love card">
+        <img src="aud.jpg" alt="Romantic beach scene" class="rounded-lg" />
+        <div class="heart" aria-hidden="true">&hearts;</div>
+        <div class="message">Hi Love!</div>
+        <div class="message love-poem">Believe in yourself and you'll be unstoppable,<br>You don't have to be perfect to be amazing.</div>
+
+        <div id="monthsaryDisplay" aria-live="polite" aria-atomic="true"></div>
+
+        <form id="monthsaryForm" onsubmit="handleSubmit(event)" aria-label="Type our monthsary form" novalidate>
+          <input
+            type="text"
+            id="monthsaryInput"
+            placeholder="Enter monthsary in MMDDYY (e.g., 123456)"
+            aria-label="Enter 6-digit monthsary (e.g., 123456)"
+            autocomplete="off"
+            required
+          />
+          <button type="submit" aria-label="Celebrate monthsary">Enter</button>
+          <div id="errorMessage" class="error-message" role="alert" aria-live="assertive"></div>
+        </form>
+      </div>
+
+      <div class="card-back" aria-label="Back side of the love card">
+        <div class="heart" aria-hidden="true">&hearts;</div>
+        <div class="message" style="font-weight: 700; font-size: 22px; margin-bottom: 15px;">[Audrey],</div>
+        <div class="message" style="color: white; font-weight: 600;">
+          You're stronger than you think,<br />
+          and your resilience is inspiring.
+          Remember to be kind to yourself and celebrate your wins,<br />
+          no matter how small they may seem.<br />
+          You're doing your best, and that's something to be proud of.<br />
+          I love you so much, My Love.
+        </div>
+        <div class="message signature">
+          Forever yours,<br />Kim
+        </div>
+      </div>
+    </div>
+    <div class="confetti" id="confetti" aria-hidden="true"></div>
+  </div>
+
+  <script>
+    function showConfetti() {
+      const confetti = document.getElementById('confetti');
+      for (let i = 0; i < 100; i++) {
+        const piece = document.createElement('div');
+        piece.className = 'confetti-piece';
+        piece.style.left = Math.random() * 100 + '%';
+        piece.style.top = Math.random() * 20 + '%';
+        const size = 8 + Math.random() * 8;
+        piece.style.width = size + 'px';
+        piece.style.height = size + 'px';
+        piece.style.background = `hsl(${Math.random() * 30 + 330}, 90%, 70%)`;
+        piece.style.borderRadius = Math.random() > 0.5 ? '50%' : '3px';
+        piece.style.animationDelay = (Math.random() * 3).toFixed(2) + 's';
+        piece.style.animationDuration = (3 + Math.random() * 2).toFixed(2) + 's';
+        confetti.appendChild(piece);
+        setTimeout(() => {
+          if (confetti.contains(piece)) confetti.removeChild(piece);
+        }, 5500);
+      }
+    }
+
+    function isValidMonthsary(input) {
+      return /^\d{6}$/.test(input); // Only accept 6-digit format
+    }
+
+    function handleSubmit(event) {
+      event.preventDefault();
+      const input = document.getElementById('monthsaryInput');
+      const errorMessage = document.getElementById('errorMessage');
+      const display = document.getElementById('monthsaryDisplay');
+      const card = document.getElementById('loveCard');
+      const userInput = input.value.trim();
+
+      const correctCode = "072125"; // <-- Set your monthsary code here
+
+      if (userInput === '') {
+        errorMessage.textContent = 'Please enter our monthsary.';
+        errorMessage.classList.add('visible');
+        display.textContent = '';
+        display.classList.remove('visible');
+        return;
+      }
+
+      if (isValidMonthsary(userInput) && userInput === correctCode) {
+        errorMessage.textContent = '';
+        errorMessage.classList.remove('visible');
+        display.textContent = '';
+        display.classList.add('visible');
+        showConfetti();
+        card.classList.add('flipped');
+        input.value = '';
+      } else {
+        errorMessage.textContent = 'GAGO KA BA, DUMDOMA MAY IBUNGGO GID KO KARUN MONG!';
+        errorMessage.classList.add('visible');
+        display.textContent = '';
+        display.classList.remove('visible');
+      }
+    }
+  </script>
+</body>
+</html>
+
